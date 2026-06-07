@@ -459,6 +459,30 @@
       padding: .85rem;
     }
 
+    .crate-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .42rem;
+      padding: .75rem .85rem 0;
+    }
+
+    .crate-filter {
+      border: 1px solid var(--line);
+      background: #111;
+      color: var(--muted);
+      border-radius: 99px;
+      padding: .42rem .68rem;
+      cursor: pointer;
+      font-size: .78rem;
+    }
+
+    .crate-filter.active {
+      color: #111;
+      background: var(--gold);
+      border-color: transparent;
+      font-weight: 800;
+    }
+
     .track-card {
       border: 1px solid var(--line);
       border-radius: .45rem;
@@ -1001,6 +1025,13 @@
                   </div>
                   <label class="file-label">匯入本機音檔<input id="fileInput" type="file" accept="audio/*" multiple></label>
                 </div>
+                <div class="crate-filters" aria-label="歌曲庫篩選">
+                  <button class="crate-filter active" data-crate="all">全部</button>
+                  <button class="crate-filter" data-crate="house">House</button>
+                  <button class="crate-filter" data-crate="bass">Bass / Fast</button>
+                  <button class="crate-filter" data-crate="latin">Latin / Afro</button>
+                  <button class="crate-filter" data-crate="open">Open Format</button>
+                </div>
                 <div class="library-grid" id="libraryGrid"></div>
               </div>
             </div>
@@ -1209,6 +1240,7 @@
     let deckBeat = { A: 0, B: 0 };
     let deckTracks = { A: null, B: null };
     let importedTracks = [];
+    let currentCrate = "all";
 
     const practiceTracks = [
       { id: "warm-house", name: "Warmup House Loop", bpm: 124, style: "House", kind: "synth", pattern: "house", note: "四拍 kick 清楚，最適合練 beatmatch。" },
@@ -1216,7 +1248,20 @@
       { id: "deep-bass", name: "Deep Bass Tool", bpm: 122, style: "Deep House", kind: "synth", pattern: "deep", note: "低頻很明顯，適合練 bass swap。" },
       { id: "open-break", name: "Open Format Break", bpm: 96, style: "Hip-hop", kind: "synth", pattern: "break", note: "節奏較鬆，適合練進歌時機。" },
       { id: "tech-drive", name: "Tech Drive Loop", bpm: 128, style: "Tech House", kind: "synth", pattern: "tech", note: "速度較快，適合練穩定 8 bars。" },
-      { id: "vocal-bed", name: "Vocal Bed Practice", bpm: 118, style: "Pop", kind: "synth", pattern: "vocal", note: "中頻較滿，適合練不要讓兩首歌打架。" }
+      { id: "vocal-bed", name: "Vocal Bed Practice", bpm: 118, style: "Pop", kind: "synth", pattern: "vocal", note: "中頻較滿，適合練不要讓兩首歌打架。" },
+      { id: "afro-rolling", name: "Afro Rolling Percs", bpm: 122, style: "Afro House", kind: "synth", pattern: "afro", note: "有切分手鼓，適合練不只聽 kick，也聽 groove 的位置。" },
+      { id: "garage-swing", name: "UK Garage Swing", bpm: 132, style: "UK Garage", kind: "synth", pattern: "garage", note: "帶 swing 的兩步節奏，練習不要被 off-beat hi-hat 帶跑。" },
+      { id: "dnb-runner", name: "Drum & Bass Runner", bpm: 174, style: "Drum & Bass", kind: "synth", pattern: "dnb", note: "高速 broken beat，適合練半速數拍與快速 cue。" },
+      { id: "reggaeton-dem", name: "Reggaeton Dem Bow", bpm: 96, style: "Reggaeton", kind: "synth", pattern: "dembow", note: "重點在 3-3-2 的律動，適合練 open-format 進歌。" },
+      { id: "dancehall-step", name: "Dancehall Step", bpm: 102, style: "Dancehall", kind: "synth", pattern: "dancehall", note: "低速但重心前後搖，適合練不要只用四拍直覺。" },
+      { id: "latin-clave", name: "Latin Clave Tool", bpm: 100, style: "Latin", kind: "synth", pattern: "latin", note: "clave 感明顯，適合練聽到小節骨架再進歌。" },
+      { id: "baile-pulse", name: "Baile Pulse", bpm: 130, style: "Baile Funk", kind: "synth", pattern: "baile", note: "重拍很跳，適合練派對型轉場與突然切入。" },
+      { id: "jersey-club", name: "Jersey Club Bounce", bpm: 140, style: "Jersey Club", kind: "synth", pattern: "jersey", note: "三連踢感強，適合練碎拍節奏下的 cue 點。" },
+      { id: "trap-half", name: "Trap Half-Time", bpm: 74, style: "Trap", kind: "synth", pattern: "trap", note: "半速重拍，適合練 74/148 BPM 的雙倍速度感。" },
+      { id: "minimal-techno", name: "Minimal Techno Grid", bpm: 132, style: "Techno", kind: "synth", pattern: "minimal", note: "元素少但重複性高，適合練長時間對拍與細微漂移。" },
+      { id: "hardgroove-loop", name: "Hardgroove Perc Loop", bpm: 138, style: "Hardgroove", kind: "synth", pattern: "hardgroove", note: "打擊樂密度高，適合練 EQ 清空與 phrase 對齊。" },
+      { id: "breakbeat-132", name: "Breakbeat 132", bpm: 132, style: "Breakbeat", kind: "synth", pattern: "breakbeat", note: "不是四拍直踢，適合練從 snare 和 hat 找一拍。" },
+      { id: "amapiano-log", name: "Amapiano Log Drum", bpm: 112, style: "Amapiano", kind: "synth", pattern: "amapiano", note: "低頻 log drum 會游移，適合練低頻不要互撞。" }
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -1284,7 +1329,16 @@
     }
 
     function renderLibrary() {
-      const allTracks = [...practiceTracks, ...importedTracks];
+      const allTracks = [...practiceTracks, ...importedTracks].filter(track => {
+        if (currentCrate === "all") return true;
+        if (track.kind === "file") return currentCrate === "open";
+        const style = track.style.toLowerCase();
+        if (currentCrate === "house") return style.includes("house") || style.includes("techno") || style.includes("hardgroove");
+        if (currentCrate === "bass") return style.includes("garage") || style.includes("drum") || style.includes("jersey") || style.includes("trap") || style.includes("breakbeat") || style.includes("baile");
+        if (currentCrate === "latin") return style.includes("latin") || style.includes("afro") || style.includes("reggaeton") || style.includes("dancehall") || style.includes("amapiano");
+        if (currentCrate === "open") return style.includes("hip-hop") || style.includes("pop") || style.includes("local");
+        return true;
+      });
       $("libraryGrid").innerHTML = allTracks.map((track) => `
         <article class="track-card">
           <div class="tagrow"><span class="tag">${track.style}</span><span class="tag">${track.bpm || "手動"} BPM</span></div>
@@ -1380,6 +1434,7 @@
       const kick = .42 * mixGain * eqGain;
       const hat = .09 * mixGain;
       const snare = .16 * mixGain;
+      const perc = .11 * mixGain;
 
       if (track.pattern === "break") {
         if ([0, 3, 8, 11].includes(beat)) playTone(70 * base, .13, kick, "sine");
@@ -1401,6 +1456,61 @@
         if (beat % 4 === 0) playTone(62 * base, .12, kick * .9, "sine");
         if ([0, 4, 8, 12].includes(beat)) playTone(330 * base, .08, .07 * mixGain, "triangle");
         if (beat % 2 === 1) playNoise(.025, hat * .65);
+      } else if (track.pattern === "afro") {
+        if ([0, 4, 8, 12].includes(beat)) playTone(56 * base, .12, kick * .92, "sine");
+        if ([3, 6, 10, 13, 15].includes(beat)) playTone(720 * base, .04, perc, "triangle");
+        if ([5, 11].includes(beat)) playNoise(.045, snare * .72);
+        if (beat % 2 === 1) playNoise(.018, hat * .55);
+      } else if (track.pattern === "garage") {
+        if ([0, 6, 8, 14].includes(beat)) playTone(64 * base, .11, kick * .95, "sine");
+        if ([4, 12].includes(beat)) playNoise(.055, snare * 1.05);
+        if ([2, 5, 10, 13].includes(beat)) playTone(4800, .03, hat * 1.1, "square");
+      } else if (track.pattern === "dnb") {
+        if ([0, 10].includes(beat)) playTone(72 * base, .09, kick * .82, "sine");
+        if ([4, 12].includes(beat)) playNoise(.05, snare * 1.18);
+        if ([1, 3, 5, 7, 9, 11, 13, 15].includes(beat)) playTone(6200, .018, hat * .9, "square");
+      } else if (track.pattern === "dembow") {
+        if ([0, 3, 6, 8, 11, 14].includes(beat)) playTone(58 * base, .12, kick, "sine");
+        if ([4, 7, 12, 15].includes(beat)) playNoise(.045, snare * .9);
+        if ([2, 5, 10, 13].includes(beat)) playTone(3900, .025, hat * .75, "square");
+      } else if (track.pattern === "dancehall") {
+        if ([0, 5, 8, 13].includes(beat)) playTone(55 * base, .13, kick * 1.05, "sine");
+        if ([3, 7, 11, 15].includes(beat)) playNoise(.042, snare * .82);
+        if ([2, 6, 10, 14].includes(beat)) playTone(1300 * base, .035, perc * .9, "triangle");
+      } else if (track.pattern === "latin") {
+        if ([0, 4, 8, 12].includes(beat)) playTone(62 * base, .1, kick * .72, "sine");
+        if ([3, 6, 8, 11, 14].includes(beat)) playTone(1150 * base, .035, perc * 1.05, "square");
+        if ([4, 12].includes(beat)) playNoise(.035, snare * .62);
+      } else if (track.pattern === "baile") {
+        if ([0, 2, 7, 8, 10, 15].includes(beat)) playTone(64 * base, .1, kick, "sine");
+        if ([4, 12].includes(beat)) playNoise(.055, snare);
+        if ([1, 5, 9, 13].includes(beat)) playTone(1600 * base, .025, perc, "triangle");
+      } else if (track.pattern === "jersey") {
+        if ([0, 3, 6, 8, 11, 14].includes(beat)) playTone(68 * base, .075, kick * .9, "sine");
+        if ([4, 12].includes(beat)) playNoise(.045, snare);
+        if ([2, 5, 7, 10, 13, 15].includes(beat)) playTone(5400, .02, hat * .85, "square");
+      } else if (track.pattern === "trap") {
+        if ([0, 8].includes(beat)) playTone(46 * base, .18, kick * 1.22, "sine");
+        if ([4, 12].includes(beat)) playNoise(.07, snare * 1.1);
+        if ([2, 3, 6, 7, 10, 11, 14, 15].includes(beat)) playTone(6800, .018, hat * .7, "square");
+      } else if (track.pattern === "minimal") {
+        if (beat % 4 === 0) playTone(52 * base, .115, kick * .95, "sine");
+        if ([3, 7, 11, 15].includes(beat)) playTone(2100 * base, .025, perc * .7, "triangle");
+        if (beat % 2 === 1) playNoise(.02, hat * .45);
+      } else if (track.pattern === "hardgroove") {
+        if (beat % 4 === 0) playTone(57 * base, .105, kick, "sine");
+        if ([2, 5, 7, 10, 13, 15].includes(beat)) playTone(950 * base, .035, perc * 1.05, "triangle");
+        if ([4, 12].includes(beat)) playNoise(.04, snare * .75);
+        if (beat % 2 === 1) playNoise(.018, hat * .85);
+      } else if (track.pattern === "breakbeat") {
+        if ([0, 3, 8, 10].includes(beat)) playTone(66 * base, .12, kick, "sine");
+        if ([4, 7, 12].includes(beat)) playNoise(.055, snare * 1.05);
+        if ([1, 2, 5, 9, 11, 13, 15].includes(beat)) playTone(5000, .025, hat * .8, "square");
+      } else if (track.pattern === "amapiano") {
+        if ([0, 8].includes(beat)) playTone(54 * base, .11, kick * .8, "sine");
+        if ([5, 7, 13, 15].includes(beat)) playTone(84 * base, .16, kick * 1.05, "triangle");
+        if ([4, 12].includes(beat)) playNoise(.04, snare * .65);
+        if ([2, 6, 10, 14].includes(beat)) playTone(1800 * base, .025, perc * .8, "triangle");
       } else {
         if (beat % 4 === 0) playTone(60 * base, .13, kick, "sine");
         if (beat % 2 === 1) playNoise(.035, hat);
@@ -1607,6 +1717,12 @@
       currentDrill = btn.dataset.drill;
       document.querySelectorAll(".drillBtn").forEach(b => b.classList.toggle("active", b === btn));
       loadDrillScenario();
+    }));
+
+    document.querySelectorAll(".crate-filter").forEach(btn => btn.addEventListener("click", () => {
+      currentCrate = btn.dataset.crate;
+      document.querySelectorAll(".crate-filter").forEach(b => b.classList.toggle("active", b === btn));
+      renderLibrary();
     }));
 
     $("loadScenario").addEventListener("click", loadDrillScenario);
