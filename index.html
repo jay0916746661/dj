@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DJ Restart Lab</title>
+  <style>
+    :root {
+      --ink: #f6f3ee;
+      --muted: #aaa7a1;
+      --paper: #171615;
+      --panel: #21201e;
+      --line: #3a3835;
+      --hot: #e94f37;
+      --gold: #f3b43f;
+      --mint: #66d2a6;
+      --blue: #7aa8ff;
+      --violet: #b795ff;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Noto Sans TC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 34px 34px,
+        radial-gradient(circle at 20% 10%, rgba(233,79,55,0.18), transparent 26rem),
+        radial-gradient(circle at 86% 0%, rgba(102,210,166,0.12), transparent 28rem),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: rgba(18, 17, 16, 0.88);
+      padding: 1.1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .mark {
+      width: 2.6rem;
+      height: 2.6rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #2b2926, #111);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+
+    .mark svg { width: 1.55rem; height: 1.55rem; }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: .15rem 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    nav {
+      display: grid;
+      gap: .45rem;
+      margin-bottom: 1rem;
+    }
+
+    .navbtn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: .75rem .8rem;
+      border-radius: .45rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .navbtn svg { width: 1rem; height: 1rem; flex: 0 0 auto; }
+    .navbtn.active {
+      color: var(--ink);
+      background: #292724;
+      border-color: var(--line);
+    }
+
+    .sidebar-block {
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+
+    .tiny-label {
+      color: var(--muted);
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: .55rem;
+    }
+
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .25rem;
+      align-items: end;
+      margin-bottom: .7rem;
+    }
+
+    .metric strong { font-size: 1.4rem; }
+    .metric span { color: var(--muted); font-size: .8rem; }
+
+    .bar {
+      height: .42rem;
+      background: #111;
+      border: 1px solid #30302e;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: var(--w, 32%);
+      background: linear-gradient(90deg, var(--hot), var(--gold));
+    }
+
+    main {
+      padding: 1.2rem;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .25rem 0 1rem;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.4vw, 2.15rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .topbar p {
+      margin: .3rem 0 0;
+      color: var(--muted);
+      max-width: 48rem;
+    }
+
+    .seg {
+      display: flex;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      overflow: hidden;
+      background: #151413;
+      flex: 0 0 auto;
+    }
+
+    .seg button {
+      border: 0;
+      padding: .58rem .78rem;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      color: #10100f;
+      background: var(--gold);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(21rem, .85fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(33, 32, 30, 0.9);
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: .95rem 1rem;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: .85rem;
+      align-items: center;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .panel-head p {
+      margin: .2rem 0 0;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .panel-body { padding: 1rem; }
+
+    .hero-practice {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, .72fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .deck {
+      background: #151413;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      padding: .85rem;
+      min-width: 0;
+    }
+
+    .deck-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .85rem;
+    }
+
+    .deck-title strong { font-size: .92rem; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: .25rem .55rem;
+      color: var(--muted);
+      font-size: .75rem;
+      background: #111;
+      white-space: nowrap;
+    }
+
+    .platter {
+      width: min(13rem, 70vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      margin: 0 auto .8rem;
+      border: .75rem solid #0d0d0c;
+      background:
+        radial-gradient(circle, #191817 0 18%, transparent 18%),
+        conic-gradient(from var(--rot, 0deg), var(--hot), #26231f 18%, var(--gold), #26231f 48%, var(--mint), #26231f 76%, var(--hot));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 1rem 2rem rgba(0,0,0,.26);
+      position: relative;
+    }
+
+    .platter::after {
+      content: "";
+      position: absolute;
+      width: .55rem;
+      height: 34%;
+      left: calc(50% - .275rem);
+      top: 8%;
+      background: var(--ink);
+      border-radius: 99px;
+      transform-origin: 50% 122%;
+      opacity: .9;
+    }
+
+    .playing .platter { animation: spin 3s linear infinite; }
+    @keyframes spin { to { --rot: 360deg; } }
+
+    @property --rot {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 0deg;
+    }
+
+    .control {
+      display: grid;
+      gap: .4rem;
+      margin-top: .7rem;
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      gap: .5rem;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+
+    .transport {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin-top: .8rem;
+    }
+
+    .icon-btn, .primary, .ghost {
+      min-height: 2.4rem;
+      border-radius: .42rem;
+      border: 1px solid var(--line);
+      background: #2a2825;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .icon-btn svg, .primary svg, .ghost svg { width: 1rem; height: 1rem; }
+    .primary {
+      background: var(--hot);
+      border-color: rgba(255,255,255,.12);
+      color: #fff;
+      padding: .6rem .85rem;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: .55rem .75rem;
+    }
+
+    .mixer {
+      margin-top: 0;
+      background: #141312;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .8rem;
+      align-items: end;
+    }
+
+    .mixer-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-bottom: .7rem;
+    }
+
+    .mixer-title strong { font-size: .92rem; }
+
+    .vu {
+      height: 5.2rem;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: .18rem;
+      align-items: end;
+      margin: .7rem 0;
+      padding: .55rem;
+      border: 1px solid var(--line);
+      border-radius: .42rem;
+      background: #10100f;
+    }
+
+    .vu i {
+      display: block;
+      min-height: 12%;
+      border-radius: .12rem;
+      background: linear-gradient(180deg, var(--mint), var(--gold) 58%, var(--hot));
+      opacity: .35;
+      transform-origin: bottom;
+    }
+
+    .playing .vu i { animation: vuPulse .55s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0) * .04s); }
+    @keyframes vuPulse { to { opacity: .92; transform: scaleY(var(--h, 1)); } }
+
+    .loaded-track {
+      color: var(--muted);
+      font-size: .78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 11rem;
+    }
+
+    .song-library {
+      margin-top: 1rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      background: #151413;
+      overflow: hidden;
+    }
+
+    .library-head {
+      display: flex;
+      justify-content: space-between;
+      gap: .8rem;
+      align-items: center;
+      padding: .85rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .library-head h4 {
+      margin: 0;
+      font-size: .95rem;
+    }
+
+    .library-head p {
+      margin: .2rem 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .65rem;
+      padding: .85rem;
+    }
+
+    .track-card {
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      padding: .7rem;
+      background: #1d1b19;
+      min-width: 0;
+      display: grid;
+      gap: .55rem;
+    }
+
+    .track-card h5 {
+      margin: 0;
+      font-size: .88rem;
+      line-height: 1.25;
+    }
+
+    .track-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.35;
+    }
+
+    .load-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .4rem;
+    }
+
+    .load-row button, .file-label {
+      border: 1px solid var(--line);
+      background: #111;
+      color: var(--ink);
+      border-radius: .38rem;
+      min-height: 2.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: .8rem;
+    }
+
+    .file-label input { display: none; }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .6rem;
+      margin-top: 1rem;
+    }
+
+    .readout div {
+      border: 1px solid var(--line);
+      border-radius: .42rem;
+      padding: .65rem;
+      background: #191817;
+    }
+
+    .readout b { display: block; font-size: 1.1rem; }
+    .readout span { color: var(--muted); font-size: .75rem; }
+
+    .coach-strip {
+      margin-top: .8rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .7rem;
+    }
+
+    .coach-card {
+      border: 1px solid var(--line);
+      border-radius: .48rem;
+      padding: .85rem;
+      background: #151413;
+      min-width: 0;
+    }
+
+    .coach-card.pass { border-color: rgba(102,210,166,.72); background: rgba(102,210,166,.09); }
+    .coach-card.warn { border-color: rgba(243,180,63,.72); background: rgba(243,180,63,.09); }
+    .coach-card.fail { border-color: rgba(233,79,55,.72); background: rgba(233,79,55,.1); }
+
+    .coach-card h4 {
+      margin: 0 0 .35rem;
+      font-size: .92rem;
+    }
+
+    .coach-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.45;
+    }
+
+    .meter {
+      height: .6rem;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: #0e0e0d;
+      overflow: hidden;
+      margin-top: .65rem;
+    }
+
+    .meter i {
+      display: block;
+      height: 100%;
+      width: var(--w, 0%);
+      background: var(--hot);
+      transition: width .18s ease, background .18s ease;
+    }
+
+    .meter.pass i { background: var(--mint); }
+    .meter.warn i { background: var(--gold); }
+
+    .drill-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .45rem;
+      margin-bottom: .85rem;
+    }
+
+    .drill-tabs button {
+      border: 1px solid var(--line);
+      border-radius: .42rem;
+      color: var(--muted);
+      background: #151413;
+      padding: .65rem .5rem;
+      cursor: pointer;
+      min-height: 2.5rem;
+    }
+
+    .drill-tabs button.active {
+      color: #111;
+      background: var(--mint);
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .coach-score {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .8rem;
+      align-items: center;
+      padding: .9rem;
+      border-radius: .48rem;
+      border: 1px solid var(--line);
+      background: #151413;
+      margin-bottom: .8rem;
+    }
+
+    .score-ring {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--hot) var(--score, 0%), #2b2926 0);
+      position: relative;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .score-ring::before {
+      content: "";
+      position: absolute;
+      inset: .48rem;
+      border-radius: 50%;
+      background: #151413;
+    }
+
+    .score-ring span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .coach-score.pass .score-ring { background: conic-gradient(var(--mint) var(--score, 0%), #2b2926 0); }
+    .coach-score.warn .score-ring { background: conic-gradient(var(--gold) var(--score, 0%), #2b2926 0); }
+
+    .coach-score h4 {
+      margin: 0 0 .25rem;
+      font-size: 1rem;
+    }
+
+    .coach-score p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: .86rem;
+    }
+
+    .feedback-list {
+      display: grid;
+      gap: .55rem;
+    }
+
+    .feedback-item {
+      border: 1px solid var(--line);
+      border-radius: .42rem;
+      padding: .72rem;
+      background: #191817;
+      line-height: 1.42;
+    }
+
+    .feedback-item strong {
+      display: block;
+      margin-bottom: .18rem;
+      color: var(--ink);
+    }
+
+    .feedback-item span {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .55rem;
+      margin-top: .8rem;
+    }
+
+    .target {
+      border: 1px solid var(--line);
+      border-radius: .42rem;
+      padding: .65rem;
+      background: #111;
+    }
+
+    .target b { display: block; font-size: .96rem; }
+    .target span { color: var(--muted); font-size: .74rem; }
+
+    .timeline {
+      display: grid;
+      gap: .7rem;
+    }
+
+    .week {
+      display: grid;
+      grid-template-columns: 3.5rem 1fr auto;
+      gap: .75rem;
+      align-items: start;
+      border: 1px solid var(--line);
+      background: #191817;
+      border-radius: .45rem;
+      padding: .85rem;
+    }
+
+    .week-num {
+      width: 3rem;
+      height: 3rem;
+      border-radius: .4rem;
+      display: grid;
+      place-items: center;
+      color: #111;
+      background: var(--gold);
+      font-weight: 800;
+    }
+
+    .week h4 { margin: .1rem 0 .25rem; }
+    .week p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+
+    .check {
+      width: 1.55rem;
+      height: 1.55rem;
+      accent-color: var(--mint);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .85rem;
+    }
+
+    .resource {
+      background: #191817;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      overflow: hidden;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thumb {
+      min-height: 8.2rem;
+      background:
+        linear-gradient(135deg, rgba(233,79,55,.8), rgba(243,180,63,.65)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 2px, transparent 2px 12px);
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .thumb svg { width: 3.2rem; height: 3.2rem; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+
+    .resource:nth-child(2n) .thumb { background: linear-gradient(135deg, rgba(102,210,166,.68), rgba(122,168,255,.72)), repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 2px, transparent 2px 12px); }
+    .resource:nth-child(3n) .thumb { background: linear-gradient(135deg, rgba(183,149,255,.72), rgba(233,79,55,.6)), repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 2px, transparent 2px 12px); }
+
+    .resource-body {
+      padding: .85rem;
+      display: grid;
+      gap: .55rem;
+      flex: 1;
+    }
+
+    .resource h4 {
+      margin: 0;
+      font-size: .98rem;
+      line-height: 1.25;
+    }
+
+    .resource p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    .tagrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+    }
+
+    .tag {
+      padding: .22rem .45rem;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .resource a {
+      margin-top: auto;
+      color: var(--gold);
+      text-decoration: none;
+      font-size: .86rem;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 16rem;
+      resize: vertical;
+      color: var(--ink);
+      background: #111;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      padding: .85rem;
+      line-height: 1.5;
+    }
+
+    .prompt-list {
+      display: grid;
+      gap: .6rem;
+    }
+
+    .prompt {
+      border: 1px solid var(--line);
+      border-radius: .42rem;
+      padding: .75rem;
+      background: #191817;
+      color: var(--muted);
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .prompt strong { color: var(--ink); display: block; margin-bottom: .2rem; }
+
+    .footer-actions {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin-top: .8rem;
+    }
+
+    .mini-source {
+      margin-top: .7rem;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1020px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        height: auto;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      nav { grid-template-columns: repeat(4, 1fr); }
+      .navbtn { justify-content: center; }
+      .navbtn span { display: none; }
+      .grid, .notes-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      main { padding: .8rem; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .seg { width: 100%; }
+      .seg button { flex: 1; }
+      .hero-practice, .library-grid { grid-template-columns: 1fr; }
+      .mixer-grid, .readout, .cards, .coach-strip, .target-grid { grid-template-columns: 1fr; }
+      .library-head { align-items: stretch; flex-direction: column; }
+      .week { grid-template-columns: 2.8rem 1fr; }
+      .week .check { grid-column: 1 / -1; justify-self: end; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="5"/><circle cx="16" cy="16" r="5"/><path d="M8 8h.01M16 16h.01M12 4v16"/></svg>
+        </div>
+        <div>
+          <h1>DJ Restart Lab</h1>
+          <p>從半途而廢接回手感</p>
+        </div>
+      </div>
+
+      <nav aria-label="主要面板">
+        <button class="navbtn active" data-view="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h4l2-8 4 16 2-8h4"/></svg><span>練習台</span></button>
+        <button class="navbtn" data-view="roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M8 17l4-4 4 2 4-7"/></svg><span>路線</span></button>
+        <button class="navbtn" data-view="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h14v14H5z"/><path d="m10 8 6 4-6 4V8z"/></svg><span>教材</span></button>
+        <button class="navbtn" data-view="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l3 3v18H6z"/><path d="M9 11h6M9 15h6M9 19h4"/></svg><span>筆記</span></button>
+      </nav>
+
+      <div class="sidebar-block">
+        <div class="tiny-label">本週目標</div>
+        <div class="metric"><strong id="doneCount">0/6</strong><span>完成</span></div>
+        <div class="bar"><i id="doneBar"></i></div>
+      </div>
+
+      <div class="sidebar-block">
+        <div class="tiny-label">今日練習</div>
+        <p class="mini-source">20 分鐘就好：8 分鐘 beatmatch、8 分鐘 phrasing、4 分鐘錄音回聽。重點是每天讓手回到控制器上。</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="viewTitle">練習台</h2>
+          <p id="viewSub">用可聽見的節拍、BPM、相位與音量交接，把「我知道」變成「我做得到」。</p>
+        </div>
+        <div class="seg" aria-label="練習模式">
+          <button class="mode active" data-mode="house">House</button>
+          <button class="mode" data-mode="hiphop">Hip-hop</button>
+          <button class="mode" data-mode="open">Open</button>
+        </div>
+      </div>
+
+      <section class="view active" id="practice">
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>雙 Deck 節拍練習</h3>
+                <p>先練速度一致，再練第一拍對齊，最後才碰 EQ 與轉場。</p>
+              </div>
+              <button class="primary" id="panic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>停止</button>
+            </div>
+            <div class="panel-body">
+              <div class="hero-practice">
+                <div class="deck" id="deckA">
+                  <div class="deck-title"><strong>Deck A · Current</strong><span class="pill"><span id="bpmARead">124</span> BPM</span></div>
+                  <div class="loaded-track" id="trackAName">載入：Warmup House Loop</div>
+                  <div class="platter" aria-hidden="true"></div>
+                  <div class="control"><label>BPM <span id="bpmAVal">124</span></label><input id="bpmA" type="range" min="90" max="140" value="124"></div>
+                  <div class="control"><label>相位微調 <span id="phaseAVal">0</span> ms</label><input id="phaseA" type="range" min="-220" max="220" value="0"></div>
+                  <div class="transport">
+                    <button class="icon-btn" id="playA"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>播放</button>
+                    <button class="icon-btn" id="cueA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5v14M9 7l10 5-10 5z"/></svg>Cue</button>
+                  </div>
+                </div>
+
+                <div class="mixer" id="mixerBody">
+                  <div>
+                    <div class="mixer-title"><strong>2-Channel Mixer</strong><span class="pill">Master</span></div>
+                    <div class="vu" aria-hidden="true">
+                      <i style="--d:1;--h:1.8"></i><i style="--d:2;--h:2.4"></i><i style="--d:3;--h:1.4"></i><i style="--d:4;--h:2.8"></i><i style="--d:5;--h:1.9"></i>
+                      <i style="--d:6;--h:2.5"></i><i style="--d:7;--h:1.5"></i><i style="--d:8;--h:2.1"></i><i style="--d:9;--h:1.7"></i><i style="--d:10;--h:2.6"></i>
+                    </div>
+                  </div>
+                  <div class="mixer-grid">
+                    <div class="control"><label>Deck A 音量 <span id="volAVal">80</span>%</label><input id="volA" type="range" min="0" max="100" value="80"></div>
+                    <div class="control"><label>Deck B 音量 <span id="volBVal">0</span>%</label><input id="volB" type="range" min="0" max="100" value="0"></div>
+                    <div class="control"><label>A Low EQ <span id="lowAVal">0</span></label><input id="lowA" type="range" min="-24" max="6" value="0"></div>
+                    <div class="control"><label>B Low EQ <span id="lowBVal">0</span></label><input id="lowB" type="range" min="-24" max="6" value="0"></div>
+                    <div class="control"><label>Crossfader <span id="crossVal">中間</span></label><input id="cross" type="range" min="0" max="100" value="50"></div>
+                    <div class="control"><label>Phrase 長度 <span id="phraseVal">16 bars</span></label><input id="phrase" type="range" min="8" max="32" step="8" value="16"></div>
+                    <div class="control"><label>Master 音量 <span id="masterVal">85</span>%</label><input id="master" type="range" min="0" max="100" value="85"></div>
+                  </div>
+                </div>
+
+                <div class="deck" id="deckB">
+                  <div class="deck-title"><strong>Deck B · Incoming</strong><span class="pill"><span id="bpmBRead">126</span> BPM</span></div>
+                  <div class="loaded-track" id="trackBName">載入：Bright Disco Loop</div>
+                  <div class="platter" aria-hidden="true"></div>
+                  <div class="control"><label>BPM <span id="bpmBVal">126</span></label><input id="bpmB" type="range" min="90" max="140" value="126"></div>
+                  <div class="control"><label>相位微調 <span id="phaseBVal">80</span> ms</label><input id="phaseB" type="range" min="-220" max="220" value="80"></div>
+                  <div class="transport">
+                    <button class="icon-btn" id="playB"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>播放</button>
+                    <button class="icon-btn" id="cueB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5v14M9 7l10 5-10 5z"/></svg>Cue</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="readout">
+                <div><b id="driftRead">2.0</b><span>BPM 差距</span></div>
+                <div><b id="phaseRead">80 ms</b><span>相位差</span></div>
+                <div><b id="phraseRead">0/16</b><span>Phrase 計數</span></div>
+                <div><b id="scoreRead">先對 BPM</b><span>下一步</span></div>
+              </div>
+
+              <div class="coach-strip">
+                <div class="coach-card fail" id="timingCard">
+                  <h4>Timing 判斷</h4>
+                  <p id="timingText">BPM 還差 2.0，兩首歌會慢慢漂掉。先把 Deck B 拉到 124。</p>
+                  <div class="meter fail" id="timingMeter"><i></i></div>
+                </div>
+                <div class="coach-card fail" id="mixCard">
+                  <h4>Mix 判斷</h4>
+                  <p id="mixText">Deck B 還沒進來。先把 timing 做對，再開始推音量。</p>
+                  <div class="meter fail" id="mixMeter"><i></i></div>
+                </div>
+              </div>
+
+              <div class="song-library">
+                <div class="library-head">
+                  <div>
+                    <h4>歌曲庫 / Practice Crate</h4>
+                    <p>內建 loop 可直接練；也可以載入你本機擁有的音檔到 A/B。</p>
+                  </div>
+                  <label class="file-label">匯入本機音檔<input id="fileInput" type="file" accept="audio/*" multiple></label>
+                </div>
+                <div class="library-grid" id="libraryGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>即時教練</h3>
+                <p>選一個任務，它會告訴你現在對不對、錯在哪裡。</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="drill-tabs" aria-label="練習任務">
+                <button class="drillBtn active" data-drill="beatmatch">BPM</button>
+                <button class="drillBtn" data-drill="phase">第一拍</button>
+                <button class="drillBtn" data-drill="bass">Bass</button>
+              </div>
+
+              <div class="coach-score fail" id="coachScore">
+                <div class="score-ring" id="scoreRing"><span id="coachPercent">18%</span></div>
+                <div>
+                  <h4 id="coachTitle">先把速度對起來</h4>
+                  <p id="coachMessage">Deck B 比 Deck A 快 2 BPM。把 Deck B 往左拉，直到 BPM 差距小於 0.5。</p>
+                </div>
+              </div>
+
+              <div class="feedback-list">
+                <div class="feedback-item">
+                  <strong>現在要做</strong>
+                  <span id="coachAction">只動 Deck B 的 BPM，不要動 EQ、音量或 crossfader。</span>
+                </div>
+                <div class="feedback-item">
+                  <strong>通過條件</strong>
+                  <span id="coachGoal">BPM 差距 ≤ 0.5，且相位差先不用管。</span>
+                </div>
+                <div class="feedback-item">
+                  <strong>常見錯誤</strong>
+                  <span id="coachMistake">一聽到亂就急著轉 EQ，其實速度還沒對，後面一定會漂。</span>
+                </div>
+              </div>
+
+              <div class="target-grid">
+                <div class="target"><b id="targetA">Deck A 124</b><span>參考值</span></div>
+                <div class="target"><b id="targetB">Deck B 124</b><span>你要靠近的值</span></div>
+              </div>
+
+              <div class="footer-actions">
+                <button class="primary" id="loadScenario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>載入情境</button>
+                <button class="ghost" id="markPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m20 6-11 11-5-5"/></svg>記錄通過</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="roadmap">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>6 週重啟路線</h3>
+              <p>避免再卡在「影片看很多但不知道下一步」。每週只有一個主要能力。</p>
+            </div>
+          </div>
+          <div class="panel-body timeline">
+            <article class="week"><div class="week-num">1</div><div><h4>設備與 Rekordbox 基礎</h4><p>確認耳機 cue、音量、兩個 deck、playlist 與 extended mix。練習只載歌、設 cue、聽 master/cue。</p></div><input class="check task" type="checkbox"></article>
+            <article class="week"><div class="week-num">2</div><div><h4>BPM 與 Beatmatch</h4><p>每天 15 分鐘只做速度一致。目標不是花式，而是兩首歌 8 bars 不漂。</p></div><input class="check task" type="checkbox"></article>
+            <article class="week"><div class="week-num">3</div><div><h4>Phrasing 與 16 Bars</h4><p>學會在「1」進歌，知道 intro、break、drop、outro。這通常是半途卡住的人真正缺的骨架。</p></div><input class="check task" type="checkbox"></article>
+            <article class="week"><div class="week-num">4</div><div><h4>EQ 與 Bass Swap</h4><p>一次只處理低頻，讓兩首歌不要打架。先穩，再加 filter 或 FX。</p></div><input class="check task" type="checkbox"></article>
+            <article class="week"><div class="week-num">5</div><div><h4>10 首歌小 Set</h4><p>整理 10 首同風格歌曲，標記能量 1-5、BPM、key、進出點，練 20 分鐘連續播放。</p></div><input class="check task" type="checkbox"></article>
+            <article class="week"><div class="week-num">6</div><div><h4>錄音與回聽</h4><p>錄三次 20 分鐘 mix，只修最明顯的一個問題：速度、相位、phrase 或音量。</p></div><input class="check task" type="checkbox"></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="resources">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>已導入教材資源</h3>
+              <p>我先挑適合「重新開始」的路線：基礎工作流、控制器、phrasing、EQ/轉場、錄音回聽。</p>
+            </div>
+          </div>
+          <div class="panel-body cards" id="resourceCards"></div>
+        </div>
+      </section>
+
+      <section class="view" id="notes">
+        <div class="notes-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>練習筆記</h3>
+                <p>會存在這台瀏覽器，下次打開還在。</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <textarea id="notesBox" placeholder="今天錄完之後寫三句：&#10;1. 哪一段聽起來順？&#10;2. 哪一段卡住？&#10;3. 下一次只修哪一個問題？"></textarea>
+              <div class="footer-actions">
+                <button class="primary" id="saveNotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5V3h11l3 3z"/><path d="M8 3v6h8M8 17h8"/></svg>儲存</button>
+                <button class="ghost" id="clearNotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 18h10l1-18"/></svg>清空</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>回聽提示</h3>
+                <p>點一下就塞進筆記。</p>
+              </div>
+            </div>
+            <div class="panel-body prompt-list">
+              <div class="prompt notePrompt"><strong>速度</strong>轉場開始後第幾個 bar 開始漂？是 BPM 沒對，還是 jog 太晚推？</div>
+              <div class="prompt notePrompt"><strong>Phrase</strong>進歌是不是落在 1？如果不是，聽起來是提早、拖拍，還是情緒斷掉？</div>
+              <div class="prompt notePrompt"><strong>EQ</strong>低頻有沒有互撞？Bass swap 是太早、太晚，還是音量差太大？</div>
+              <div class="prompt notePrompt"><strong>選歌</strong>兩首歌的能量、鼓組、vocal 密度是不是適合放在一起？</div>
+              <div class="prompt notePrompt"><strong>下一次</strong>只選一個修正點，重錄同一組歌，不換題目。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const resources = [
+      {
+        title: "Vibes: How to DJ, First Mix Step by Step",
+        source: "Vibes / Ben Modigell",
+        focus: "第一個 two-track mix、BPM、cue、基本 workflow",
+        tags: ["入門", "第一首混音", "BPM"],
+        url: "https://vibesdj.io/learn/tutorials/how-to-dj"
+      },
+      {
+        title: "Vibes: DJ Transitions Explained",
+        source: "Vibes",
+        focus: "節奏、頻率與注意力；從 volume fade、phrase blend 到 bass swap",
+        tags: ["轉場", "EQ", "Bass Swap"],
+        url: "https://vibesdj.io/learn/tutorials/dj-transitions"
+      },
+      {
+        title: "Crossfader: Getting Started With DDJ-FLX4",
+        source: "Crossfader / YouTube transcript mirror",
+        focus: "FLX4、Rekordbox、playlist、兩首歌 follow-along",
+        tags: ["FLX4", "Rekordbox", "控制器"],
+        url: "https://lilys.ai/notes/1115354"
+      },
+      {
+        title: "rekordbox x Pete Tong DJ Academy: Start DJing",
+        source: "rekordbox",
+        focus: "新手設備、FLX2/FLX4、耳機、喇叭、軟體與練習配置",
+        tags: ["設備", "rekordbox", "新手配置"],
+        url: "https://rekordbox.com/en/connect/pete-tong-dj-academy/how-to-start-djing/"
+      },
+      {
+        title: "Club Ready DJ School: Beginner Tips",
+        source: "Club Ready DJ School",
+        focus: "避免新手聽起來像新手：phrasing、轉場、心態與上手順序",
+        tags: ["Phrasing", "心態", "轉場"],
+        url: "https://www.clubreadydjschool.com/tribe-talk/getting-started/10-beginner-dj-tips/"
+      },
+      {
+        title: "DJ Carlo: How to DJ for Beginners",
+        source: "DJ Carlo Atendido / Magnetic Mag index",
+        focus: "俯拍控制器、基本混音步驟、容易跟著做",
+        tags: ["YouTube", "入門", "控制器"],
+        url: "https://magneticmag.com/2023/04/5-mixing-tutorials-for-house-djs/"
+      },
+      {
+        title: "DJ.Studio: Learn DJing Online",
+        source: "DJ.Studio",
+        focus: "把 YouTube、線上課、track structure、phrasing 串成學習方式",
+        tags: ["學習方法", "YouTube", "課程"],
+        url: "https://dj.studio/blog/learn-djing-online"
+      },
+      {
+        title: "Beatmatch 討論: Phrasing 常被低估",
+        source: "Reddit r/Beatmatch",
+        focus: "新手常卡在 programming、phrasing、drop it on the one，而不是只卡技巧",
+        tags: ["社群經驗", "Phrasing", "選歌"],
+        url: "https://www.reddit.com/r/Beatmatch/comments/1tgkdl9/whats_one_thing_beginner_dj_tutorials_almost/"
+      },
+      {
+        title: "rekordbox: DDJ-400 Official Introduction",
+        source: "rekordbox",
+        focus: "控制器與 rekordbox tutorial feature 的基礎說明",
+        tags: ["官方", "控制器", "教學功能"],
+        url: "https://rekordbox.com/en/2020/04/ddj-400-official-introduction/"
+      }
+    ];
+
+    const titles = {
+      practice: ["練習台", "用可聽見的節拍、BPM、相位與音量交接，把「我知道」變成「我做得到」。"],
+      roadmap: ["路線", "把 DJ 學習拆成 6 週，不靠意志力硬撐，也不被 YouTube 推薦流帶走。"],
+      resources: ["教材", "已整理入門到轉場的影片與文章資源，每張卡都對應一個練習目的。"],
+      notes: ["筆記", "錄音回聽才會真的進步。這裡只記有用的觀察，不寫漂亮心得。"]
+    };
+
+    let audioCtx;
+    let timers = { A: null, B: null };
+    let playing = { A: false, B: false };
+    let phraseBeat = 0;
+    let phraseTimer = null;
+    let currentDrill = "beatmatch";
+    let deckBeat = { A: 0, B: 0 };
+    let deckTracks = { A: null, B: null };
+    let importedTracks = [];
+
+    const practiceTracks = [
+      { id: "warm-house", name: "Warmup House Loop", bpm: 124, style: "House", kind: "synth", pattern: "house", note: "四拍 kick 清楚，最適合練 beatmatch。" },
+      { id: "bright-disco", name: "Bright Disco Loop", bpm: 126, style: "Disco House", kind: "synth", pattern: "disco", note: "hat 比較亮，適合練第一拍有沒有疊準。" },
+      { id: "deep-bass", name: "Deep Bass Tool", bpm: 122, style: "Deep House", kind: "synth", pattern: "deep", note: "低頻很明顯，適合練 bass swap。" },
+      { id: "open-break", name: "Open Format Break", bpm: 96, style: "Hip-hop", kind: "synth", pattern: "break", note: "節奏較鬆，適合練進歌時機。" },
+      { id: "tech-drive", name: "Tech Drive Loop", bpm: 128, style: "Tech House", kind: "synth", pattern: "tech", note: "速度較快，適合練穩定 8 bars。" },
+      { id: "vocal-bed", name: "Vocal Bed Practice", bpm: 118, style: "Pop", kind: "synth", pattern: "vocal", note: "中頻較滿，適合練不要讓兩首歌打架。" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    const drillCopy = {
+      beatmatch: {
+        title: "先把速度對起來",
+        goal: "BPM 差距 ≤ 0.5。這關只練速度，先不要管 EQ、音量與 crossfader。",
+        mistake: "一聽到亂就急著轉 EQ，其實速度還沒對，後面一定會漂。",
+        targetA: "Deck A 124",
+        targetB: "Deck B 124",
+        scenario: { bpmA: 124, bpmB: 127, phaseA: 0, phaseB: 80, volA: 80, volB: 0, cross: 50, lowA: 0, lowB: 0, phrase: 16 }
+      },
+      phase: {
+        title: "把第一拍推到一起",
+        goal: "BPM 差距 ≤ 0.5，且相位差 ≤ 40ms。聽起來要像同一顆鼓。",
+        mistake: "BPM 已經對了但還像火車聲，通常是第一拍沒對齊，不是 EQ 問題。",
+        targetA: "相位 A 0ms",
+        targetB: "相位 B 0ms",
+        scenario: { bpmA: 124, bpmB: 124, phaseA: 0, phaseB: 160, volA: 80, volB: 55, cross: 50, lowA: 0, lowB: 0, phrase: 16 }
+      },
+      bass: {
+        title: "只交換低頻",
+        goal: "Timing 先通過，Deck B 音量 ≥ 65%，A Low ≤ -16，B Low ≥ -3。",
+        mistake: "兩首歌低頻同時滿格會糊成一團。先切 A 的低頻，再讓 B 的低頻接手。",
+        targetA: "A Low -18",
+        targetB: "B Low 0",
+        scenario: { bpmA: 124, bpmB: 124, phaseA: 0, phaseB: 20, volA: 75, volB: 65, cross: 50, lowA: 0, lowB: -18, phrase: 16 }
+      }
+    };
+
+    function clamp(value, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function gradeClass(score) {
+      if (score >= 85) return "pass";
+      if (score >= 55) return "warn";
+      return "fail";
+    }
+
+    function setStatus(el, status) {
+      el.classList.remove("pass", "warn", "fail");
+      el.classList.add(status);
+    }
+
+    function renderResources() {
+      $("resourceCards").innerHTML = resources.map((item) => `
+        <article class="resource">
+          <div class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M10 8l6 4-6 4V8z" fill="white" stroke="none"></path>
+            </svg>
+          </div>
+          <div class="resource-body">
+            <div class="tagrow">${item.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+            <h4>${item.title}</h4>
+            <p>${item.focus}</p>
+            <p class="mini-source">${item.source}</p>
+            <a href="${item.url}" target="_blank" rel="noopener">開啟教材</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderLibrary() {
+      const allTracks = [...practiceTracks, ...importedTracks];
+      $("libraryGrid").innerHTML = allTracks.map((track) => `
+        <article class="track-card">
+          <div class="tagrow"><span class="tag">${track.style}</span><span class="tag">${track.bpm || "手動"} BPM</span></div>
+          <h5>${track.name}</h5>
+          <p>${track.note || "本機音檔：可用來練真歌進出點，BPM 可用滑桿手動調整。"}</p>
+          <div class="load-row">
+            <button data-load-track="${track.id}" data-deck="A">載入 A</button>
+            <button data-load-track="${track.id}" data-deck="B">載入 B</button>
+          </div>
+        </article>
+      `).join("");
+
+      document.querySelectorAll("[data-load-track]").forEach(btn => {
+        btn.addEventListener("click", () => loadTrack(btn.dataset.loadTrack, btn.dataset.deck));
+      });
+    }
+
+    function findTrack(trackId) {
+      return [...practiceTracks, ...importedTracks].find(track => track.id === trackId);
+    }
+
+    function loadTrack(trackId, deck) {
+      const track = findTrack(trackId);
+      if (!track) return;
+      stopDeck(deck);
+      if (deckTracks[deck]?.audio) {
+        deckTracks[deck].audio.pause();
+        deckTracks[deck].audio.currentTime = 0;
+      }
+      deckTracks[deck] = track;
+      deckBeat[deck] = 0;
+      $(deck === "A" ? "trackAName" : "trackBName").textContent = `載入：${track.name}`;
+      if (track.bpm) $(deck === "A" ? "bpmA" : "bpmB").value = track.bpm;
+      updateReadouts();
+    }
+
+    function setView(view) {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === view));
+      document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      $("viewTitle").textContent = titles[view][0];
+      $("viewSub").textContent = titles[view][1];
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function deckMixGain(deck) {
+      const vol = Number($(deck === "A" ? "volA" : "volB").value) / 100;
+      const master = Number($("master").value) / 100;
+      const cross = Number($("cross").value) / 100;
+      const crossGain = deck === "A" ? 1 - Math.max(0, cross - .5) * 2 : Math.min(1, cross * 2);
+      return vol * master * crossGain;
+    }
+
+    function playTone(freq, duration, gainValue, type = "sine") {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, gainValue), now + .008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + .02);
+    }
+
+    function playNoise(duration, gainValue) {
+      const size = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+      const buffer = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+      const source = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      gain.gain.value = gainValue;
+      source.buffer = buffer;
+      source.connect(gain).connect(audioCtx.destination);
+      source.start();
+      source.stop(audioCtx.currentTime + duration);
+    }
+
+    function synthHit(deck) {
+      if (!audioCtx) return;
+      const track = deckTracks[deck] || (deck === "A" ? practiceTracks[0] : practiceTracks[1]);
+      const beat = deckBeat[deck] % 16;
+      const low = Number($(deck === "A" ? "lowA" : "lowB").value);
+      const mixGain = deckMixGain(deck);
+      const eqGain = Math.max(0.05, 1 + low / 30);
+      const base = deck === "A" ? 1 : .86;
+      const kick = .42 * mixGain * eqGain;
+      const hat = .09 * mixGain;
+      const snare = .16 * mixGain;
+
+      if (track.pattern === "break") {
+        if ([0, 3, 8, 11].includes(beat)) playTone(70 * base, .13, kick, "sine");
+        if ([4, 12].includes(beat)) playNoise(.06, snare);
+        if (beat % 2 === 1) playTone(5200, .035, hat, "square");
+      } else if (track.pattern === "deep") {
+        if (beat % 4 === 0) playTone(48 * base, .18, kick * 1.15, "sine");
+        if ([2, 6, 10, 14].includes(beat)) playTone(92 * base, .11, kick * .55, "triangle");
+        if (beat % 2 === 1) playNoise(.025, hat * .75);
+      } else if (track.pattern === "disco") {
+        if (beat % 4 === 0) playTone(58 * base, .12, kick, "sine");
+        if (beat % 2 === 1) playNoise(.045, hat * 1.25);
+        if ([4, 12].includes(beat)) playNoise(.05, snare);
+      } else if (track.pattern === "tech") {
+        if (beat % 4 === 0) playTone(55 * base, .12, kick * 1.05, "sine");
+        if (beat % 2 === 1) playTone(6400, .025, hat, "square");
+        if ([7, 15].includes(beat)) playNoise(.035, hat);
+      } else if (track.pattern === "vocal") {
+        if (beat % 4 === 0) playTone(62 * base, .12, kick * .9, "sine");
+        if ([0, 4, 8, 12].includes(beat)) playTone(330 * base, .08, .07 * mixGain, "triangle");
+        if (beat % 2 === 1) playNoise(.025, hat * .65);
+      } else {
+        if (beat % 4 === 0) playTone(60 * base, .13, kick, "sine");
+        if (beat % 2 === 1) playNoise(.035, hat);
+        if ([4, 12].includes(beat)) playNoise(.055, snare);
+      }
+      deckBeat[deck] += 1;
+    }
+
+    function startDeck(deck) {
+      ensureAudio();
+      if (playing[deck]) return;
+      playing[deck] = true;
+      $(deck === "A" ? "deckA" : "deckB").classList.add("playing");
+      $("mixerBody").classList.add("playing");
+      const track = deckTracks[deck] || (deck === "A" ? practiceTracks[0] : practiceTracks[1]);
+      if (track.kind === "file") {
+        track.audio.loop = true;
+        track.audio.playbackRate = Number($(deck === "A" ? "bpmA" : "bpmB").value) / (track.bpm || Number($(deck === "A" ? "bpmA" : "bpmB").value));
+        track.audio.volume = Math.min(1, deckMixGain(deck));
+        track.audio.play();
+        return;
+      }
+      const tick = () => {
+        if (!playing[deck]) return;
+        synthHit(deck);
+        const bpm = Number($(deck === "A" ? "bpmA" : "bpmB").value);
+        timers[deck] = window.setTimeout(tick, Math.max(80, 60000 / bpm / 4));
+      };
+      const phase = Number($(deck === "A" ? "phaseA" : "phaseB").value);
+      timers[deck] = window.setTimeout(tick, Math.max(0, Math.abs(phase)));
+    }
+
+    function stopDeck(deck) {
+      playing[deck] = false;
+      window.clearTimeout(timers[deck]);
+      $(deck === "A" ? "deckA" : "deckB").classList.remove("playing");
+      if (!playing.A && !playing.B) $("mixerBody").classList.remove("playing");
+      if (deckTracks[deck]?.audio) deckTracks[deck].audio.pause();
+    }
+
+    function updateDeckAudioSettings() {
+      ["A", "B"].forEach(deck => {
+        const track = deckTracks[deck];
+        if (!track?.audio) return;
+        const bpm = Number($(deck === "A" ? "bpmA" : "bpmB").value);
+        track.audio.playbackRate = bpm / (track.bpm || bpm);
+        track.audio.volume = Math.min(1, deckMixGain(deck));
+      });
+    }
+
+    function startPhraseCounter() {
+      if (phraseTimer) return;
+      phraseTimer = window.setInterval(() => {
+        const phrase = Number($("phrase").value);
+        phraseBeat = (phraseBeat + 1) % phrase;
+        $("phraseRead").textContent = `${phraseBeat}/${phrase}`;
+      }, 60000 / Number($("bpmA").value));
+    }
+
+    function updateReadouts() {
+      const bpmA = Number($("bpmA").value);
+      const bpmB = Number($("bpmB").value);
+      const phaseA = Number($("phaseA").value);
+      const phaseB = Number($("phaseB").value);
+      const drift = Math.abs(bpmA - bpmB);
+      const phase = Math.abs(phaseA - phaseB);
+      $("bpmAVal").textContent = $("bpmARead").textContent = bpmA;
+      $("bpmBVal").textContent = $("bpmBRead").textContent = bpmB;
+      $("phaseAVal").textContent = phaseA;
+      $("phaseBVal").textContent = phaseB;
+      $("volAVal").textContent = $("volA").value;
+      $("volBVal").textContent = $("volB").value;
+      $("masterVal").textContent = $("master").value;
+      $("lowAVal").textContent = $("lowA").value;
+      $("lowBVal").textContent = $("lowB").value;
+      $("phraseVal").textContent = `${$("phrase").value} bars`;
+      $("crossVal").textContent = Number($("cross").value) < 35 ? "偏 A" : Number($("cross").value) > 65 ? "偏 B" : "中間";
+      $("driftRead").textContent = drift.toFixed(1);
+      $("phaseRead").textContent = `${phase} ms`;
+      $("scoreRead").textContent = drift > .5 ? "先對 BPM" : phase > 50 ? "修相位" : "可練轉場";
+      updateDeckAudioSettings();
+      updateCoach();
+    }
+
+    function evaluateState() {
+      const bpmA = Number($("bpmA").value);
+      const bpmB = Number($("bpmB").value);
+      const phaseA = Number($("phaseA").value);
+      const phaseB = Number($("phaseB").value);
+      const volB = Number($("volB").value);
+      const lowA = Number($("lowA").value);
+      const lowB = Number($("lowB").value);
+      const drift = Math.abs(bpmA - bpmB);
+      const phase = Math.abs(phaseA - phaseB);
+      const timingScore = clamp(100 - drift * 34 - Math.max(0, phase - 40) * 0.18);
+      const bpmScore = clamp(100 - drift * 34);
+      const phaseScore = clamp((100 - drift * 40) * 0.48 + (100 - phase * 0.75) * 0.52);
+      const bassLowScore = clamp((Math.abs(Math.min(lowA, 0)) / 18) * 50 + ((lowB + 24) / 24) * 35 + (volB / 100) * 15);
+      const bassScore = clamp(timingScore * 0.52 + bassLowScore * 0.48);
+      return { bpmA, bpmB, phaseA, phaseB, volB, lowA, lowB, drift, phase, timingScore, bpmScore, phaseScore, bassScore };
+    }
+
+    function coachMessage(state, score) {
+      if (currentDrill === "beatmatch") {
+        if (state.drift <= .5) return "通過。現在先不要急著混音，讓兩首歌一起跑 8 bars，聽它有沒有慢慢漂掉。";
+        const dir = state.bpmB > state.bpmA ? "往左拉慢" : "往右推快";
+        return `Deck B 跟 Deck A 差 ${state.drift.toFixed(1)} BPM。把 Deck B ${dir}，目標是 ${state.bpmA} BPM。`;
+      }
+      if (currentDrill === "phase") {
+        if (state.drift > .5) return "速度還沒對，先回到 BPM。第一拍對齊以前，兩首歌速度要先差不多。";
+        if (state.phase <= 40) return "通過。兩個節拍已經很接近，接下來可以練 16 bars 進歌。";
+        return `第一拍還差 ${Math.round(state.phase)}ms。用相位微調把 Deck B 拉近 0ms，直到兩個 tick 疊在一起。`;
+      }
+      if (state.drift > .5 || state.phase > 50) return "Timing 還沒通過，先別交換低頻。Bass swap 建立在速度與第一拍都穩的前提上。";
+      if (state.lowA > -16) return "A 的低頻還太滿。把 A Low 降到 -16 以下，先讓出低頻位置。";
+      if (state.lowB < -3) return "B 的低頻還沒接回來。把 B Low 推回接近 0，讓新歌的 kick 接手。";
+      if (state.volB < 65) return "B 音量還不夠像主歌。把 Deck B 音量推到 65% 以上，再完成交接。";
+      return "通過。這就是乾淨的 bass swap：低頻只有一首歌在主導。";
+    }
+
+    function coachAction(state) {
+      if (currentDrill === "beatmatch") return "只動 Deck B 的 BPM。其他控制先放著，因為這關是在訓練速度感。";
+      if (currentDrill === "phase") return state.drift > .5 ? "先切回 BPM 任務，把速度壓到 0.5 以內。" : "只動 Deck B 的相位微調，讓兩個節拍聲疊起來。";
+      return "依序做：確認 timing 通過，A Low 降到 -18，B Low 回到 0，Deck B 音量推到 65% 以上。";
+    }
+
+    function updateCoach() {
+      const state = evaluateState();
+      const copy = drillCopy[currentDrill];
+      const score = currentDrill === "beatmatch" ? state.bpmScore : currentDrill === "phase" ? state.phaseScore : state.bassScore;
+      const status = gradeClass(score);
+      const timingStatus = gradeClass(state.timingScore);
+      const mixStatus = currentDrill === "bass" ? gradeClass(state.bassScore) : gradeClass(currentDrill === "phase" ? state.phaseScore : state.bpmScore);
+
+      setStatus($("coachScore"), status);
+      setStatus($("timingCard"), timingStatus);
+      setStatus($("mixCard"), mixStatus);
+      setStatus($("timingMeter"), timingStatus);
+      setStatus($("mixMeter"), mixStatus);
+      $("scoreRing").style.setProperty("--score", `${Math.round(score)}%`);
+      $("timingMeter").style.setProperty("--w", `${Math.round(state.timingScore)}%`);
+      $("mixMeter").style.setProperty("--w", `${Math.round(score)}%`);
+      $("coachPercent").textContent = `${Math.round(score)}%`;
+      $("coachTitle").textContent = copy.title;
+      $("coachMessage").textContent = coachMessage(state, score);
+      $("coachAction").textContent = coachAction(state);
+      $("coachGoal").textContent = copy.goal;
+      $("coachMistake").textContent = copy.mistake;
+      $("targetA").textContent = copy.targetA;
+      $("targetB").textContent = copy.targetB;
+      $("timingText").textContent = state.drift <= .5 && state.phase <= 50
+        ? "Timing 通過：速度和第一拍都夠接近，可以開始練轉場。"
+        : state.drift > .5
+          ? `BPM 還差 ${state.drift.toFixed(1)}，兩首歌會慢慢漂掉。先把 Deck B 拉到 ${state.bpmA}。`
+          : `BPM 可以了，但第一拍還差 ${Math.round(state.phase)}ms。先修相位。`;
+      $("mixText").textContent = currentDrill === "bass"
+        ? coachMessage(state, score)
+        : score >= 85 ? "這一關已經通過，可以切到下一個任務。" : "先完成目前任務，再練音量或 EQ，這樣耳朵比較不會亂掉。";
+    }
+
+    function loadDrillScenario() {
+      const scenario = drillCopy[currentDrill].scenario;
+      Object.entries(scenario).forEach(([key, value]) => {
+        if ($(key)) $(key).value = value;
+      });
+      phraseBeat = 0;
+      $("phraseRead").textContent = `0/${$("phrase").value}`;
+      updateReadouts();
+    }
+
+    function updateProgress() {
+      const tasks = [...document.querySelectorAll(".task")];
+      const done = tasks.filter(t => t.checked).length;
+      $("doneCount").textContent = `${done}/${tasks.length}`;
+      $("doneBar").style.setProperty("--w", `${tasks.length ? done / tasks.length * 100 : 0}%`);
+      localStorage.setItem("djRestartTasks", JSON.stringify(tasks.map(t => t.checked)));
+    }
+
+    function loadProgress() {
+      const saved = JSON.parse(localStorage.getItem("djRestartTasks") || "[]");
+      document.querySelectorAll(".task").forEach((task, i) => {
+        task.checked = Boolean(saved[i]);
+        task.addEventListener("change", updateProgress);
+      });
+      updateProgress();
+    }
+
+    document.querySelectorAll(".navbtn").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.view)));
+    document.querySelectorAll(".mode").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const presets = {
+        house: [124, 126, 16],
+        hiphop: [94, 96, 8],
+        open: [118, 122, 16]
+      }[btn.dataset.mode];
+      $("bpmA").value = presets[0];
+      $("bpmB").value = presets[1];
+      $("phrase").value = presets[2];
+      updateReadouts();
+    }));
+
+    document.querySelectorAll(".drillBtn").forEach(btn => btn.addEventListener("click", () => {
+      currentDrill = btn.dataset.drill;
+      document.querySelectorAll(".drillBtn").forEach(b => b.classList.toggle("active", b === btn));
+      loadDrillScenario();
+    }));
+
+    $("loadScenario").addEventListener("click", loadDrillScenario);
+    $("markPass").addEventListener("click", () => {
+      const state = evaluateState();
+      const score = currentDrill === "beatmatch" ? state.bpmScore : currentDrill === "phase" ? state.phaseScore : state.bassScore;
+      const line = score >= 85
+        ? `通過 ${drillCopy[currentDrill].title}：${Math.round(score)}%。`
+        : `尚未通過 ${drillCopy[currentDrill].title}：${Math.round(score)}%，下一步：${coachAction(state)}`;
+      $("notesBox").value += `${$("notesBox").value ? "\n" : ""}${new Date().toLocaleString("zh-TW")} ${line}`;
+      localStorage.setItem("djRestartNotes", $("notesBox").value);
+    });
+
+    $("fileInput").addEventListener("change", (event) => {
+      const files = [...event.target.files];
+      files.forEach((file, index) => {
+        const url = URL.createObjectURL(file);
+        importedTracks.push({
+          id: `local-${Date.now()}-${index}`,
+          name: file.name.replace(/\.[^.]+$/, ""),
+          bpm: null,
+          style: "Local",
+          kind: "file",
+          note: "你本機匯入的音檔。載入 Deck 後用 BPM 滑桿手動校正速度。",
+          audio: new Audio(url)
+        });
+      });
+      renderLibrary();
+      event.target.value = "";
+    });
+
+    ["bpmA", "bpmB", "phaseA", "phaseB", "volA", "volB", "cross", "lowA", "lowB", "phrase", "master"].forEach(id => {
+      $(id).addEventListener("input", updateReadouts);
+    });
+
+    $("playA").addEventListener("click", () => { startDeck("A"); startPhraseCounter(); });
+    $("playB").addEventListener("click", () => { startDeck("B"); startPhraseCounter(); });
+    $("cueA").addEventListener("click", () => { stopDeck("A"); $("phaseA").value = 0; updateReadouts(); });
+    $("cueB").addEventListener("click", () => { stopDeck("B"); $("phaseB").value = 0; updateReadouts(); });
+    $("panic").addEventListener("click", () => {
+      stopDeck("A"); stopDeck("B");
+      window.clearInterval(phraseTimer);
+      phraseTimer = null;
+      phraseBeat = 0;
+      $("phraseRead").textContent = `0/${$("phrase").value}`;
+    });
+
+    $("notesBox").value = localStorage.getItem("djRestartNotes") || "";
+    $("saveNotes").addEventListener("click", () => localStorage.setItem("djRestartNotes", $("notesBox").value));
+    $("clearNotes").addEventListener("click", () => {
+      $("notesBox").value = "";
+      localStorage.removeItem("djRestartNotes");
+    });
+    document.querySelectorAll(".notePrompt").forEach(prompt => {
+      prompt.addEventListener("click", () => {
+        $("notesBox").value += `${$("notesBox").value ? "\n\n" : ""}${prompt.innerText}`;
+        localStorage.setItem("djRestartNotes", $("notesBox").value);
+      });
+    });
+
+    renderResources();
+    deckTracks.A = practiceTracks[0];
+    deckTracks.B = practiceTracks[1];
+    renderLibrary();
+    loadProgress();
+    updateReadouts();
+  </script>
+</body>
+</html>
